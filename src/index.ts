@@ -1,4 +1,7 @@
-export * from "./structs/Api.js";
-export * from "./structs/Webhook.js";
-export * from "./structs/Widget.js";
-export * from "./typings.js";
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2018-2026 Top.gg
+
+export * from "./client.js";
+export * from "./errors.js";
+export * from "./widget.js";
+export * as webhooks from "./webhooks/index.js";

@@ -1,28 +1,62 @@
-/** Discord ID */
-export type Snowflake = string;
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2018-2026 Top.gg
 
+/** The API's employed HTTP methods. */
 export type Method = "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
 
-export interface APIOptions {
-  /** Top.gg API token */
+/** A snowflake used to identify a project or user. */
+export type Snowflake = string;
+
+/** The options used to customize a project client. */
+export interface ProjectAPIOptions {
+  /** The project token to use. */
   token?: string;
-  /** Client ID to use */
+}
+
+/** The options used to customize an application client. */
+export interface ApplicationAPIOptions {
+  /** The application token to use. */
+  token?: string;
+  /** The project's Top.gg ID to use as the default fallback. */
   id?: Snowflake;
 }
 
-/** A user account from an external platform that is linked to a Top.gg user account. */
+/** The options used to customize an oauth2 manager. */
+export interface Oauth2Options {
+  /** The client ID. */
+  clientId: Snowflake;
+  /** The client secret. */
+  clientSecret: string;
+  /** The redirect URI. */
+  redirectUri: string;
+  /** An array of scope strings. */
+  scopes: string[];
+}
+
+/** The options used to customize an oauth2 URL. */
+export interface Oauth2URLOptions {
+  /** The existing state. */
+  state?: string;
+  /** The existing code verifier. */
+  codeVerifier?: string;
+}
+
+/** A user's source platform. */
 export type UserSource = "discord" | "topgg";
 
-/** A project's platform */
+/** A project's platform. */
 export type Platform = "discord" | "roblox";
 
-/** A project's type */
+/** A project's type. */
 export type ProjectType = "bot" | "server" | "game";
 
-/** An announcement's type */
+/** An announcement category. */
 export type AnnouncementType = "announcement" | "event" | "new_feature";
 
-/** A locale for a project's payload */
+/** A project's review status. */
+export type ReviewStatus = "draft" | "in_review" | "approved";
+
+/** A supported locale. */
 export type Locale =
   | "en"
   | "de"
@@ -41,199 +75,210 @@ export type Locale =
   | "vi"
   | "zh";
 
-/** A webhook payload's type */
-export type WebhookPayloadType =
-  | "integration.create"
-  | "integration.delete"
-  | "webhook.test"
-  | "vote.create";
-
-/** A project listed on Top.gg */
+/** A project. */
 export interface Project {
-  /** The project's ID */
+  /** The project's Top.gg ID. */
   id: Snowflake;
-  /** The project's name sourced from the external platform */
+  /** The project's name in its platform. */
   name: string;
-  /** The project's platform */
+  /** The project's platform. */
   platform: Platform;
-  /** The project's type */
+  /** The project's type. */
   type: ProjectType;
-  /** The project's short description */
+  /** The project's headline. */
   headline: string;
-  /** The project's tag IDs */
+  /** The project's tags. */
   tags: string[];
-  /** The project's vote information */
+  /** The project's vote information. */
   votes: {
-    /** The project's current vote count that affects the project's ranking */
+    /** The project's current vote count. */
     current: number;
-    /** The project's total vote count */
+    /** The project's vote count. */
     total: number;
   };
-  /** The project's review information */
+  /** The project's review information. */
   review: {
-    /** The project's review score out of 5 */
+    /** The project's review score out of 5. */
     score: number;
-    /** The project's total review count */
+    /** The project's review count. */
     count: number;
   };
 }
 
-/** A project payload */
-export interface ProjectPayload {
-  /** The project's short description */
+/** An edit project payload. */
+export interface EditProjectPayload {
+  /** The project's headline. */
   headline?: Partial<Record<Locale, string>>;
-  /** The project's page content */
+  /** The project's page content. */
   content?: Partial<Record<Locale, string>>;
 }
 
-/** A brief information on a project listed on Top.gg */
+/** A partial project. */
 export interface PartialProject {
-  /** The project's ID */
+  /** The project's Top.gg ID. */
   id: Snowflake;
-  /** The project's type */
-  type: ProjectType;
-  /** The project's platform */
-  platform: Platform;
-  /** The project's platform ID */
-  platformId: Snowflake;
-}
-
-/** A brief information of a project's vote */
-export interface PartialVote {
-  /** When the vote was cast */
-  votedAt: Date;
-  /** When the vote expires and the user is required to vote again */
-  expiresAt: Date;
-  /** The vote's weight. 1 during weekdays, 2 during weekends. */
-  weight: number;
-}
-
-/** A project's vote information */
-export interface Vote extends PartialVote {
-  /** The voter's ID */
-  voterId: Snowflake;
-  /** The voter's ID on the project's platform */
-  platformId: Snowflake;
-}
-
-/** A paginated list of a project's vote information. */
-export interface PaginatedVotes {
-  /** The votes in this page */
-  votes: Vote[];
-  /** Tries to advance to the next page */
-  next(): Promise<PaginatedVotes>;
-}
-
-/** An announcement of a project */
-export interface Announcement {
-  /** The announcement's title */
-  title: string;
-  /** The announcement's content */
-  content: string;
-  /** The announcement's creation timestamp */
-  createdAt: string;
-}
-
-/** A Top.gg user */
-export interface User {
-  /** The user's ID */
-  id: Snowflake;
-  /** The user's name */
+  /** The project's name in its platform. */
   name: string;
-  /** The user's avatar URL */
-  avatar: string;
-  /** The user's platform ID */
+  /** The project's type. */
+  type: ProjectType;
+  /** The project's platform. */
+  platform: Platform;
+  /** The project's platform ID. */
   platformId: Snowflake;
 }
 
-/** A `vote.create` webhook payload */
-export interface VoteCreatePayload {
-  /** The vote's ID */
-  id: Snowflake;
-  /** The number of votes this vote counted for. This is a rounded integer value which determines how many points this individual vote was worth */
-  weight: number;
-  /** When the vote was cast */
+/** A partial vote. */
+export interface PartialVote {
+  /** When the vote was cast. */
   votedAt: Date;
-  /** When the vote expires (the user can vote again) */
+  /** When the user can vote again. */
   expiresAt: Date;
-  /** The project that received this vote */
-  project: PartialProject;
-  /** The parsed query parameters appended to the `/:id/vote` page URL */
-  query: Record<string, string>;
-  /** The user who voted for this project */
-  user: User;
+  /** The vote's weight (1 normally, 2 during weekend multiplier.) */
+  weight: number;
 }
 
-/** An `integration.create` webhook payload */
-export interface IntegrationCreatePayload {
-  /** The unique identifier for this connection */
-  connectionId: Snowflake;
-  /** The secret used to verify future webhook deliveries */
-  secret: string;
-  /** The project that the integration refers to */
-  project: PartialProject;
-  /** The user who triggered this event */
-  user: User;
+/** A vote. */
+export interface Vote extends PartialVote {
+  /** The voter's Top.gg ID. */
+  voterId: Snowflake;
+  /** The voter's platform ID. */
+  platformId: Snowflake;
 }
 
-/** An `integration.delete` webhook payload */
-export interface IntegrationDeletePayload {
-  /** The unique identifier for this connection */
-  connectionId: Snowflake;
+/** An API call result that may contain paginated data. */
+export interface Paginated<T> {
+  /** The data in the current page. */
+  data: T[];
+  /** Whether this is the last page. */
+  isLast: boolean;
+  /** Tries to advance to the next page. */
+  next(): Promise<Paginated<T>>;
 }
 
-/** A `webhook.test` webhook payload */
-export interface WebhookTestPayload {
-  /** The project that the test refers to */
-  project: PartialProject;
-  /** The user who triggered this test */
-  user: User;
+/** A project announcement. */
+export interface Announcement {
+  /** The announcement's title. */
+  title: string;
+  /** The announcement's content. */
+  content: string;
+  /** When the announcement was created. */
+  createdAt: Date;
 }
 
-/** A webhook payload */
-export interface WebhookPayload {
-  /** The payload's type */
-  type: WebhookPayloadType;
-  /** The payload's data */
-  data:
-    | IntegrationCreatePayload
-    | IntegrationDeletePayload
-    | VoteCreatePayload
-    | WebhookTestPayload;
-  /** The payload's x-topgg-trace header for debugging and correlating requests with Top.gg support */
-  trace: string | string[] | undefined;
+/** A user's platform connection. */
+export interface UserConnection {
+  /** The connection's platform. */
+  platform: Platform;
+  /** The user's platform ID. */
+  id: Snowflake;
 }
 
-/** A Discord bot payload */
-export interface DiscordBotPayload {
-  /** The total number of servers the bot is currently in */
+/** A Top.gg user. */
+export interface User {
+  /** The user's Top.gg ID. */
+  id: Snowflake;
+  /** The user's name. */
+  username: string;
+  /** The user's avatar URL. */
+  avatar?: string;
+  /** The user's platform connections. */
+  connections: UserConnection[];
+}
+
+/** A Discord bot's metrics. */
+export interface DiscordBotMetrics {
+  /** The bot's server count. */
   serverCount?: number;
-  /** The number of shards the bot is currently running */
+  /** The bot's shard count. */
   shardCount?: number;
 }
 
-/** A Discord server payload */
-export interface DiscordServerPayload {
-  /** The total number of members in the server */
+/** A Discord server's metrics. */
+export interface DiscordServerMetrics {
+  /** The server's total member count. */
   memberCount?: number;
-  /** The number of members currently online */
+  /** The server's online member count. */
   onlineCount?: number;
 }
 
-/** A Roblox game payload */
-export interface RobloxGamePayload {
-  /** The current number of players in the game */
+/** A Roblox game's metrics. */
+export interface RobloxGameMetrics {
+  /** The game's current player count. */
   playerCount: number;
 }
 
-/** A metrics payload */
+/** A project's metrics payload. */
 export type MetricsPayload =
-  | DiscordBotPayload
-  | DiscordServerPayload
-  | RobloxGamePayload;
+  | DiscordBotMetrics
+  | DiscordServerMetrics
+  | RobloxGameMetrics;
 
-declare module "express" {
-  export interface Request {
-    topggPayload?: WebhookPayload;
-  }
+/** A project's timestamped metrics payload. */
+export interface TimestampedMetricsPayload {
+  /** The timestamp. */
+  timestamp: Date;
+  /** The project's metrics. */
+  metrics: MetricsPayload;
+}
+
+/** An integration. */
+export interface Integration {
+  /** The integration's Top.gg ID. */
+  id: Snowflake;
+  /** The integration's name. */
+  name: string;
+  /** The integration's description. */
+  description: string;
+  /** The integration's icon URL. */
+  iconURL: string;
+  /** Whether the integration is connected to the project. */
+  connected: boolean;
+}
+
+/** A base webhook. */
+export interface BaseWebhook {
+  /** The webhook's label. */
+  label: string;
+  /** The webhook's URL. */
+  url: string;
+}
+
+/** A webhook. */
+export interface Webhook extends BaseWebhook {
+  /** The webhook's Top.gg ID. */
+  id: Snowflake;
+  /** The webhook's secret. */
+  secret?: string;
+}
+
+/** A user's project. */
+export interface UserProject extends PartialProject {
+  /** The project's headline. */
+  headline: string;
+  /** The project's review status. */
+  reviewStatus: ReviewStatus;
+}
+
+/** A project submission. */
+export interface ProjectSubmission {
+  /** The project's platform. */
+  platform: Platform;
+  /** The project's type. */
+  type: ProjectType;
+  /** The project's platform ID. */
+  platformId: Snowflake;
+  /** The project's headline. */
+  headline: string;
+  /** The project's page content. */
+  pageContent: string;
+}
+
+/** An oauth2 session. */
+export interface Oauth2Session {
+  /** The session's access token. */
+  token: string;
+  /** The session's refresh token. */
+  refreshToken: string;
+  /** When the session's access token expires. */
+  expiresAt: Date;
 }

@@ -10,6 +10,7 @@
     "outDir": "./dist",
     "module": "nodenext",
     "esModuleInterop": true,
-    "isolatedModules": true
+    "isolatedModules": true,
+    "types": ["node"]
   }
 }

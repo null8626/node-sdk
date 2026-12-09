@@ -32,8 +32,8 @@ export function isMatchingPath(pattern: string, url: string) {
 export function signature(body: Buffer, date: Date = new Date()) {
   const timestamp = Math.floor(date.getTime() / 1000);
 
-  const hmac = crypto.createHmac("sha256", MOCK_WEBHOOK_SECRET);
-  const signature = hmac
+  const signature = crypto
+    .createHmac("sha256", MOCK_WEBHOOK_SECRET)
     .update(`${timestamp}.${body.toString("utf-8")}`)
     .digest("hex");
 
@@ -60,7 +60,10 @@ export function registerMocks() {
           return {
             statusCode: 405
           };
-        } else if (headers.get("authorization") !== `Bearer ${MOCK_TOKEN}`) {
+        } else if (
+          headers.get("content-type") !== "application/x-www-form-urlencoded" &&
+          headers.get("authorization") !== `Bearer ${MOCK_TOKEN}`
+        ) {
           return {
             statusCode: 401
           };
