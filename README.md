@@ -1,23 +1,16 @@
-# Top.gg Node.js SDK
+# Top.gg Node SDK
 
 > For more information, see the documentation here: <https://topgg.js.org>.
 
-The community-maintained Node.js SDK for Top.gg.
+The community-maintained Node SDK for Top.gg.
 
 ## Chapters
 
 - [Installation](#installation)
-- [Setting up](#setting-up)
 - [Usage](#usage)
-  - [Getting your project's information](#getting-your-projects-information)
-  - [Updating your project's information](#updating-your-projects-information)
-  - [Getting your project's vote information of a user](#getting-your-projects-vote-information-of-a-user)
-  - [Getting a cursor-based paginated list of votes for your project](#getting-a-cursor-based-paginated-list-of-votes-for-your-project)
-  - [Posting an announcement for your project](#posting-an-announcement-for-your-project)
-  - [Posting your project's metric stats](#posting-your-projects-metric-stats)
-  - [Posting your bot's application commands list](#posting-your-bots-application-commands-list)
-  - [Generating widget URLs](#generating-widget-urls)
-  - [Webhooks](#webhooks)
+  - [General API calls](#general-api-calls)
+  - [express Webhooks](#express-webhooks)
+  - [express Oauth2](#express-oauth2)
 
 ## Installation
 
@@ -33,198 +26,166 @@ $ npm i @top-gg/sdk
 $ yarn add @top-gg/sdk
 ```
 
-## Setting up
-
-```js
-import Topgg from "@top-gg/sdk";
-
-const client = new Topgg.Api(process.env.TOPGG_TOKEN);
-```
-
 ## Usage
-
-### Getting your project's information
-
+### General API calls
 ```js
-const project = await client.getSelf();
+import * as Topgg from "@top-gg/sdk";
 
-console.log(project);
-// =>
-// {
-//   id: '218109768489992192',
-//   name: 'Miki',
-//   type: 'bot',
-//   platform: 'discord',
-//   headline: 'A great bot with tons of features! language | admin | cards | fun | levels | roles | marriage | currency | custom commands!',
-//   tags: [
-//     'anime',
-//     'customizable-behavior',
-//     'economy',
-//     'fun',
-//     'game',
-//     'leveling',
-//     'multifunctional',
-//     'role-management',
-//     'roleplay',
-//     'social'
-//   ],
-//   votes: { current: 1120, total: 313389 },
-//   review: { score: 4.38, count: 62245 }
-// }
-```
+const client = new Topgg.ProjectApi(process.env.TOPGG_TOKEN);
 
-### Updating your project's information
+(async () => {
+  const project = await client.getProject();
+  console.log(project);
 
-```js
-await client.editSelf({
-  headline: {
-    en: "A great bot with tons of features!"
-  },
-  content: {
-    en: "# Welcome\nThis is the full page description for your project..."
+  const votes = await client.getVotes(new Date(Date.now() - 3600 * 1000));
+  for (const vote of votes.data) {
+    console.log(vote);
   }
-});
+
+  const vote = await client.getVote("661200758510977084", "discord");
+  console.log(vote);
+
+  await client.postAnnouncement(
+    "My project announcement",
+    "Lorem ipsum".repeat(25),
+    "announcement"
+  );
+
+  // Array of application commands that
+  // can be serialized to Discord API's raw JSON format.
+  await client.postCommands([
+    {
+      id: "1",
+      type: 1,
+      application_id: "1",
+      name: "test",
+      description: "command description",
+      default_member_permissions: "",
+      version: "1"
+    }
+  ]);
+
+  await client.postMetrics({
+    serverCount: 5
+  });
+
+  await client.editProject({
+    headline: {
+      en: "hello this is a headline",
+      de: "hallo das ist eine Überschrift"
+    },
+    pageContent: {
+      en: "hello this is a page content".repeat(20),
+      de: "hallo dies ist ein seiteninhalt".repeat(20)
+    }
+  });
+
+  await client.postMetrics([
+    {
+      timestamp: new Date("2026-04-17T10:00:00Z"),
+      metrics: {
+        serverCount: 5
+      }
+    },
+    {
+      timestamp: new Date("2026-04-17T11:00:00Z"),
+      metrics: {
+        serverCount: 6
+      }
+    },
+    {
+      timestamp: new Date("2026-04-17T12:00:00Z"),
+      metrics: {
+        serverCount: 7
+      }
+    }
+  ]);
+})();
 ```
-
-### Getting your project's vote information of a user
-
-#### Discord ID
-
+### express Webhooks
 ```js
-const vote = await client.getVote("661200758510977084");
-```
-
-#### Top.gg ID
-
-```js
-const vote = await client.getVote("8226924471638491136", "topgg");
-```
-
-### Getting a cursor-based paginated list of votes for your project
-
-```js
-const since = new Date("2026-01-01");
-
-const firstPage = await client.getVotes(since);
-console.log(firstPage.votes);
-
-const secondPage = await firstPage.next();
-console.log(secondPage.votes);
-```
-
-### Posting an announcement for your project 
-
-```js
-const announcement = await client.postAnnouncement(
-  "Version 2.0 Released!",
-  "We just released version 2.0 with a bunch of new features and improvements."
-);
-
-console.log(announcement)
-// =>
-// {
-//   title: "Version 2.0 Released!",
-//   content: "We just released version 2.0 with a bunch of new features and improvements.",
-//   createdAt: "2026-03-14T15:09:26Z"
-// }
-```
-
-### Posting your project's metric stats
-
-#### Single
-
-```js
-await client.postMetrics({ serverCount: 420, shardCount: 53 });
-```
-
-#### Batch
-
-```js
-await client.postMetrics([
-  {
-    timestamp: "2026-04-17T10:00:00Z",
-    serverCount: 420,
-    shardCount: 53
-  },
-  {
-    serverCount: 435
-  }
-]);
-```
-
-### Posting your bot's application commands list
-
-#### Discord.js
-
-```js
-const commands = (await bot.application.commands.fetch()).map(command => command.toJSON());
-
-await client.postCommands(commands);
-```
-
-#### Raw
-
-```js
-// Array of application commands that
-// can be serialized to Discord API's raw JSON format.
-await client.postCommands([
-  {
-    options: [],
-    name: 'test',
-    name_localizations: null,
-    description: 'command description',
-    description_localizations: null,
-    contexts: [],
-    default_permission: null,
-    default_member_permissions: null,
-    dm_permission: false,
-    integration_types: [],
-    nsfw: false
-  }
-]);
-```
-
-### Generating widget URLs
-
-#### Large
-
-```js
-const widgetUrl = Topgg.Widget.large("discord", "bot", "1026525568344264724");
-```
-
-#### Votes
-
-```js
-const widgetUrl = Topgg.Widget.votes("discord", "bot", "1026525568344264724");
-```
-
-#### Owner
-
-```js
-const widgetUrl = Topgg.Widget.owner("discord", "bot", "1026525568344264724");
-```
-
-#### Social
-
-```js
-const widgetUrl = Topgg.Widget.social("discord", "bot", "1026525568344264724");
-```
-
-### Webhooks
-
-With express:
-
-```js
-import { Webhook } from "@top-gg/sdk";
+import { webhooks } from "@top-gg/sdk";
 import express from "express";
 
 const app = express();
-const webhook = new Webhook(process.env.TOPGG_WEBHOOK_SECRET);
 
-// POST /webhook
-app.post("/webhook", webhook.listener((payload) => {
-  console.log(payload);
-}));
+app.use(
+  express.json({
+    verify: (req, _, buf) => {
+      req.rawBody = buf.toString("utf-8");
+    }
+  })
+);
 
-app.listen(8080);
+app.post("/webhooks", async (req, res) => {
+  if (
+    req.headers.has("x-topgg-signature") &&
+    req.rawBody?.length &&
+    webhooks.verify(req.rawBody, req.headers["x-topgg-signature"], process.env.TOPGG_WEBHOOKS_SECRET)
+  ) {
+    console.log(req.body);
+
+    return res.status(204);
+  }
+
+  res.status(401).json({ error: "Unauthorized" });
+});
+
+app.listen(3000, () => {
+  console.log("Server is running on http://localhost:3000");
+});
+```
+### express Oauth2
+```js
+import * as Topgg from "@top-gg/sdk";
+import express from "express";
+
+const app = express();
+
+const oauth2 = new Topgg.Oauth2({
+  clientId: process.env.TOPGG_CLIENT_ID,
+  clientSecret: process.env.TOPGG_CLIENT_SECRET,
+  redirectUri: "http://localhost:3000/topgg/oauth2",
+  scopes: [
+    "user.identify",
+    "user.projects.read",
+    "user.projects.write",
+    "project.information.read",
+    "project.information.write",
+    "project.votes.read",
+    "project.metrics.write",
+    "project.announcements.write",
+    "project.webhooks.read",
+    "project.webhooks.write",
+    "project.integrations.read",
+    "project.integrations.write"
+  ]
+});
+
+const url = oauth2.newUrl();
+
+app.get("/topgg/oauth2", async (req, res) => {
+  if (req.query.code?.length && req.query.state?.length) {
+    try {
+      const session = await url.exchange(req.query.code);
+      const client = oauth2.newClient(session);
+
+      const user = await client.getAuthorizedUser();
+      const projects = await client.getAuthorizedUserProjects();
+
+      console.log("user:", user);
+      console.log("projects:", projects);
+
+      return res.status(204);
+    } catch {}
+  }
+
+  res.status(401).json({ error: "Unauthorized" });
+});
+
+console.log(`Please open this URL:\n\n${url.url}`);
+
+app.listen(3000, () => {
+  console.log("Server is running on http://localhost:3000");
+});
 ```
