@@ -27,7 +27,7 @@ interface MockEndpoint {
   data: any;
   validate?: (
     request: MockInterceptor.MockResponseCallbackOptions
-  ) => MockResponse | null;
+  ) => Promise<MockResponse | null> | MockResponse | null;
 }
 
 function processGetVote(userId: string | null): MockResponse | null {
@@ -50,14 +50,35 @@ function processGetVote(userId: string | null): MockResponse | null {
     : null;
 }
 
-function validateForm(
+async function getBody(
   request: MockInterceptor.MockResponseCallbackOptions
-): MockResponse | null {
-  const body = request.body as string | null;
+): Promise<string | null> {
+  if (typeof request.body === "string") {
+    return request.body;
+  } else if (request.body && Symbol.asyncIterator in request.body) {
+    const chunks = [];
+
+    for await (const chunk of request.body) {
+      chunks.push(typeof chunk === "string" ? Buffer.from(chunk) : chunk);
+    }
+
+    return Buffer.concat(chunks).toString("utf8");
+  }
+
+  return null;
+}
+
+async function validateForm(
+  request: MockInterceptor.MockResponseCallbackOptions
+): Promise<MockResponse | null> {
+  const body = await getBody(request);
 
   if (!body?.length || !new URLSearchParams(body).size) {
     return {
-      statusCode: 400
+      statusCode: 400,
+      data: JSON.stringify({
+        title: body?.toString()
+      })
     };
   }
 

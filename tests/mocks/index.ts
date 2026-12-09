@@ -53,7 +53,7 @@ export function registerMocks() {
         path: (path) => isMatchingPath(pattern, path),
         method
       })
-      .reply((request) => {
+      .reply(async (request) => {
         const headers = new Headers(request.headers as any);
 
         if (request.method !== method) {
@@ -69,8 +69,14 @@ export function registerMocks() {
           };
         }
 
+        let validateResult = validate?.(request);
+
+        if (validateResult instanceof Promise) {
+          validateResult = await validateResult;
+        }
+
         return (
-          validate?.(request) ?? {
+          validateResult ?? {
             statusCode: 200,
             data: typeof data === "string" ? data : JSON.stringify(data),
             responseOptions: {
