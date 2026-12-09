@@ -69,6 +69,15 @@ describe("Oauth2URL#exchange test", () => {
     assert(
       session.expiresAt.getTime() >= now + RAW_OAUTH2_SESSION.expires_in * 1000
     );
+
+    const client = oauth2.newClient(await newSession());
+    const session2 = await client.getSession();
+
+    deepStrictEqual(session2.token, RAW_OAUTH2_SESSION.access_token);
+    deepStrictEqual(session2.refreshToken, RAW_OAUTH2_SESSION.refresh_token);
+    assert(
+      session2.expiresAt.getTime() >= now + RAW_OAUTH2_SESSION.expires_in * 1000
+    );
   });
 });
 

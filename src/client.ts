@@ -1252,8 +1252,22 @@ export class Oauth2Api extends BaseApplicationApi {
   }
 
   protected async getToken(): Promise<string> {
+    return (await this.getSession()).token;
+  }
+
+  /**
+   * Retrieves the client's oauth2 session.
+   *
+   * @example
+   * ```js
+   * const session = await client.getSession();
+   * ```
+   *
+   * @returns {Promise<Oauth2Session>} The client's oauth2 session.
+   */
+  public async getSession(): Promise<Oauth2Session> {
     return await this.mutex.runExclusive(async () => {
-      return this.session.token;
+      return this.session;
     });
   }
 
