@@ -87,7 +87,7 @@ async function _formRequest(
 
   /* node:coverage ignore next 3 */
   if (response.status < 200 || response.status > 299) {
-    throw new TopGGAPIError(response.status, responseBody);
+    throw new TopGGAPIError(response, responseBody);
   }
 
   return responseBody;
@@ -128,7 +128,7 @@ abstract class BaseApi {
 
     if (response.status < 200 || response.status > 299) {
       /* node:coverage ignore next 1 */
-      throw new TopGGAPIError(response.status, responseBody);
+      throw new TopGGAPIError(response, responseBody);
     }
 
     return responseBody;
@@ -178,6 +178,7 @@ export class ProjectApi extends BaseApi {
    * console.log(project);
    * ```
    *
+   * @throws {TopGGAPIError} The client received a non-favorable response from the API.
    * @returns {Promise<Project>} A project associated with the current token.
    */
   public async getProject(): Promise<Project> {
@@ -217,6 +218,7 @@ export class ProjectApi extends BaseApi {
    * ```
    *
    * @param {EditProjectPayload} options The project's edit payload.
+   * @throws {TopGGAPIError} The client received a non-favorable response from the API.
    * @returns {Promise<void>}
    */
   public async editProject(options: EditProjectPayload): Promise<void> {
@@ -255,6 +257,7 @@ export class ProjectApi extends BaseApi {
    * ```
    *
    * @param {APIApplicationCommand[]} commands The array of slash commands in a Discord API's application command structure.
+   * @throws {TopGGAPIError} The client received a non-favorable response from the API.
    * @returns {Promise<void>}
    */
   public async postCommands(commands: APIApplicationCommand[]): Promise<void> {
@@ -277,6 +280,7 @@ export class ProjectApi extends BaseApi {
    * @param {string} title The announcement's title.
    * @param {string} content The announcement's body.
    * @param {AnnouncementType} [category] The category to publish the announcement under. Defaults to `announcement` when omitted.
+   * @throws {TopGGAPIError} The client received a non-favorable response from the API.
    * @returns {Promise<Announcement>} The created announcement.
    */
   public async postAnnouncement(
@@ -318,6 +322,7 @@ export class ProjectApi extends BaseApi {
    * ```
    *
    * @param {MetricsPayload | TimestampedMetricsPayload[]} payload The metrics payload(s).
+   * @throws {TopGGAPIError} The client received a non-favorable response from the API.
    * @returns {Promise<void>}
    */
   public async postMetrics(
@@ -355,6 +360,7 @@ export class ProjectApi extends BaseApi {
    *
    * @param {Snowflake} id The ID of the user to look up. The expected format depends on the source parameter.
    * @param {UserSource} source The ID type being provided. Defaults to "discord".
+   * @throws {TopGGAPIError} The client received a non-favorable response from the API.
    * @returns {Promise<PartialVote | null>} The most recent vote for a specific user if it exists.
    */
   public async getVote(
@@ -441,6 +447,7 @@ export class ProjectApi extends BaseApi {
    * ```
    *
    * @param {Date} since The creation date frame of reference.
+   * @throws {TopGGAPIError} The client received a non-favorable response from the API.
    * @returns {Promise<Paginated<Vote>>} A cursor-paginated list of votes for a project, ordered by creation date (oldest first within each page.)
    */
   public async getVotes(since: Date): Promise<Paginated<Vote>> {
@@ -502,6 +509,7 @@ export abstract class BaseApplicationApi extends BaseApi {
    * console.log(secondPage.data);
    * ```
    *
+   * @throws {TopGGAPIError} The client received a non-favorable response from the API.
    * @returns {Promise<Paginated<PartialProject>>} The projects the current credential covers.
    */
   public async getProjects(): Promise<Paginated<PartialProject>> {
@@ -519,6 +527,7 @@ export abstract class BaseApplicationApi extends BaseApi {
    * ```
    *
    * @param {Snowflake} id The project's Top.gg ID.
+   * @throws {TopGGAPIError} The client received a non-favorable response from the API.
    * @returns {Promise<Project>} A project associated with the current token.
    */
   public async getProject(id: Snowflake): Promise<Project> {
@@ -559,6 +568,7 @@ export abstract class BaseApplicationApi extends BaseApi {
    *
    * @param {Snowflake} id The project's Top.gg ID.
    * @param {EditProjectPayload} options The project's edit payload.
+   * @throws {TopGGAPIError} The client received a non-favorable response from the API.
    * @returns {Promise<void>}
    */
   public async editProject(
@@ -601,6 +611,7 @@ export abstract class BaseApplicationApi extends BaseApi {
    *
    * @param {Snowflake} id The project's Top.gg ID.
    * @param {APIApplicationCommand[]} commands The array of slash commands in a Discord API's application command structure.
+   * @throws {TopGGAPIError} The client received a non-favorable response from the API.
    * @returns {Promise<void>}
    */
   public async postCommands(
@@ -628,6 +639,7 @@ export abstract class BaseApplicationApi extends BaseApi {
    * @param {string} title The announcement's title.
    * @param {string} content The announcement's body.
    * @param {AnnouncementType} [category] The category to publish the announcement under. Defaults to `announcement` when omitted.
+   * @throws {TopGGAPIError} The client received a non-favorable response from the API.
    * @returns {Promise<Announcement>} The created announcement.
    */
   public async postAnnouncement(
@@ -671,6 +683,7 @@ export abstract class BaseApplicationApi extends BaseApi {
    *
    * @param {Snowflake} id The project's Top.gg ID.
    * @param {MetricsPayload | TimestampedMetricsPayload[]} payload The metrics payload(s).
+   * @throws {TopGGAPIError} The client received a non-favorable response from the API.
    * @returns {Promise<void>}
    */
   public async postMetrics(
@@ -710,6 +723,7 @@ export abstract class BaseApplicationApi extends BaseApi {
    * @param {Snowflake} projectId The project's Top.gg ID.
    * @param {Snowflake} userId The ID of the user to look up. The expected format depends on the source parameter.
    * @param {UserSource} source The ID type being provided. Defaults to "discord".
+   * @throws {TopGGAPIError} The client received a non-favorable response from the API.
    * @returns {Promise<PartialVote | null>} The most recent vote for a specific user if it exists.
    */
   public async getVote(
@@ -801,6 +815,7 @@ export abstract class BaseApplicationApi extends BaseApi {
    *
    * @param {Snowflake} id The project's Top.gg ID.
    * @param {Date} since The creation date frame of reference.
+   * @throws {TopGGAPIError} The client received a non-favorable response from the API.
    * @returns {Promise<Paginated<Vote>>} A cursor-paginated list of votes for a project, ordered by creation date (oldest first within each page.)
    */
   public async getVotes(id: Snowflake, since: Date): Promise<Paginated<Vote>> {
@@ -816,6 +831,7 @@ export abstract class BaseApplicationApi extends BaseApi {
    * ```
    *
    * @param {Snowflake} id The project's Top.gg ID.
+   * @throws {TopGGAPIError} The client received a non-favorable response from the API.
    * @returns {Promise<Integration[]>} The integrations available for a project and whether each one is connected.
    */
   public async getIntegrations(id: Snowflake): Promise<Integration[]> {
@@ -840,6 +856,7 @@ export abstract class BaseApplicationApi extends BaseApi {
    *
    * @param {Snowflake} projectId The project's Top.gg ID.
    * @param {Snowflake} integrationId The integration's Top.gg ID.
+   * @throws {TopGGAPIError} The client received a non-favorable response from the API.
    * @returns {Promise<void>}
    */
   public async connectIntegration(
@@ -862,6 +879,7 @@ export abstract class BaseApplicationApi extends BaseApi {
    *
    * @param {Snowflake} projectId The project's Top.gg ID.
    * @param {Snowflake} integrationId The integration's Top.gg ID.
+   * @throws {TopGGAPIError} The client received a non-favorable response from the API.
    * @returns {Promise<void>}
    */
   public async disconnectIntegration(
@@ -883,6 +901,7 @@ export abstract class BaseApplicationApi extends BaseApi {
    * ```
    *
    * @param {Snowflake} id The project's Top.gg ID.
+   * @throws {TopGGAPIError} The client received a non-favorable response from the API.
    * @returns {Promise<Webhook[]>} The webhooks the application created on the project.
    */
   public async getWebhooks(id: Snowflake): Promise<Webhook[]> {
@@ -909,6 +928,7 @@ export abstract class BaseApplicationApi extends BaseApi {
    *
    * @param {Snowflake} id The project's Top.gg ID.
    * @param {BaseWebhook} webhook The vote webhook.
+   * @throws {TopGGAPIError} The client received a non-favorable response from the API.
    * @returns {Promise<Webhook>} The created webhook.
    */
   public async createWebhook(
@@ -939,6 +959,7 @@ export abstract class BaseApplicationApi extends BaseApi {
    *
    * @param {Snowflake} projectId The project's Top.gg ID.
    * @param {Snowflake} webhookId The webhook's Top.gg ID.
+   * @throws {TopGGAPIError} The client received a non-favorable response from the API.
    * @returns {Promise<void>}
    */
   public async deleteWebhook(
@@ -961,6 +982,7 @@ export abstract class BaseApplicationApi extends BaseApi {
    *
    * @param {Snowflake} projectId The project's Top.gg ID.
    * @param {Snowflake} webhookId The webhook's Top.gg ID.
+   * @throws {TopGGAPIError} The client received a non-favorable response from the API.
    * @returns {Promise<string>} The new webhook secret.
    */
   public async rotateWebhookSecret(
@@ -985,6 +1007,7 @@ export abstract class BaseApplicationApi extends BaseApi {
    *
    * @param {Snowflake} projectId The project's Top.gg ID.
    * @param {Snowflake} webhookId The webhook's Top.gg ID.
+   * @throws {TopGGAPIError} The client received a non-favorable response from the API.
    * @returns {Promise<void>}
    */
   public async testWebhook(
@@ -1279,6 +1302,7 @@ export class Oauth2Api extends BaseApplicationApi {
    * const user = await client.getAuthorizedUser();
    * ```
    *
+   * @throws {TopGGAPIError} The client received a non-favorable response from the API.
    * @returns {Promise<User>} The user who authorized the application.
    */
   public async getAuthorizedUser(): Promise<User> {
@@ -1293,6 +1317,7 @@ export class Oauth2Api extends BaseApplicationApi {
    * const projects = await client.getAuthorizedUserProjects();
    * ```
    *
+   * @throws {TopGGAPIError} The client received a non-favorable response from the API.
    * @returns {Promise<UserProject[]>} The projects owned by the user who authorized the application.
    */
   public async getAuthorizedUserProjects(): Promise<UserProject[]> {
@@ -1324,6 +1349,7 @@ export class Oauth2Api extends BaseApplicationApi {
    * ```
    *
    * @param {ProjectSubmission} submission The project submission.
+   * @throws {TopGGAPIError} The client received a non-favorable response from the API.
    * @returns {Promise<void>}
    */
   public async submitProject(submission: ProjectSubmission): Promise<void> {
@@ -1344,6 +1370,7 @@ export class Oauth2Api extends BaseApplicationApi {
    * await client.revokeToken();
    * ```
    *
+   * @throws {TopGGAPIError} The client received a non-favorable response from the API.
    * @returns {Promise<void>}
    */
   public async revokeToken(): Promise<void> {

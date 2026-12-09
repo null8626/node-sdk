@@ -16,34 +16,41 @@ const tips = {
  * Thrown upon HTTP request failure.
  */
 export default class TopGGAPIError extends Error {
+  /** The HTTP response that had caused this error. */
+  public response: Response;
   /** The URI identifying the error type. */
   public type?: string;
   /** The error's short human-readable summary. */
   public title?: string;
-  /** The error's HTTP status code. */
-  public status: number;
   /** The human-readable explanation of this specific occurrence. */
   public detail?: string;
   /** The error's code (e.g. "PROJECT_NOT_FOUND".) */
   public code?: string;
 
-  constructor(status: number, body: any) {
+  constructor(response: Response, body: any) {
     /* node:coverage ignore next 1 */
-    const text = STATUS_CODES[status] ?? "";
+    const text = STATUS_CODES[response.status] ?? "";
 
-    if (status in tips) {
-      super(`${status} ${text} (${tips[status as keyof typeof tips]})`);
+    if (response.status in tips) {
+      super(
+        `${response.status} ${text} (${tips[response.status as keyof typeof tips]})`
+      );
       /* node:coverage ignore next 3 */
     } else {
-      super(`${status} ${text}`);
+      super(`${response.status} ${text}`);
     }
 
     this.name = "TopGGAPIError";
+    this.response = response;
     this.type = body.type;
     this.title = body.title;
-    this.status = status;
     this.detail = body.detail;
     /* node:coverage ignore next 1 */
     this.code = body.code || body.error;
+  }
+
+  /** The error's HTTP status code. */
+  get status(): number {
+    return this.response.status;
   }
 }
