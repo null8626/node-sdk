@@ -20,7 +20,7 @@ import {
   USER_PROJECT,
   PROJECT_SUBMISSION
 } from "./mocks/data";
-import { Oauth2Session } from "../src/typings";
+import type { Oauth2Session } from "../src/typings";
 import { registerMocks } from "./mocks/index";
 import { Oauth2 } from "../src/index";
 

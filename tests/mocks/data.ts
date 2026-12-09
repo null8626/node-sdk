@@ -1,4 +1,4 @@
-import {
+import type {
   Announcement,
   BaseWebhook,
   DiscordBotMetrics,
@@ -17,7 +17,7 @@ import {
   Vote,
   Webhook
 } from "../../src/typings";
-import { WebhookPayload } from "../../src/webhooks/typings";
+import type { WebhookPayload } from "../../src/webhooks/typings";
 
 export const MOCK_ID = "364806029876555776";
 export const MOCK_TOKEN = ".eyJfdCI6IiIsImlkIjoiMzY0ODA2MDI5ODc2NTU1Nzc2In0=.";
