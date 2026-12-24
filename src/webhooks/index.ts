@@ -130,3 +130,5 @@ export function verify(
 
   return crypto.timingSafeEqual(expectedBuf, receivedBuf);
 }
+
+export * from "./typings.js";

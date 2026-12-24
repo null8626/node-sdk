@@ -140,13 +140,10 @@ abstract class BaseApi {
  *
  * @example
  * ```js
- * import Topgg from "@top-gg/sdk";
+ * import * as Topgg from "@top-gg/sdk";
  *
  * const client = new Topgg.ProjectApi(process.env.TOPGG_TOKEN);
  * ```
- *
- * @link {@link https://topgg.js.org | SDK docs}
- * @link {@link https://docs.top.gg | API Reference}
  */
 export class ProjectApi extends BaseApi {
   private token: string;
@@ -209,10 +206,10 @@ export class ProjectApi extends BaseApi {
    * ```js
    * await client.editProject({
    *   headline: {
-   *     "en": "A great bot with tons of features!"
+   *     en: "A great bot with tons of features!"
    *   },
    *   content: {
-   *     "en": "# Welcome\nThis is the full page description for your project..."
+   *     en: "# Welcome\nThis is the full page description for your project..."
    *   }
    * });
    * ```
@@ -558,10 +555,10 @@ export abstract class BaseApplicationApi extends BaseApi {
    * ```js
    * await client.editProject("364806029876555776", {
    *   headline: {
-   *     "en": "A great bot with tons of features!"
+   *     en: "A great bot with tons of features!"
    *   },
    *   content: {
-   *     "en": "# Welcome\nThis is the full page description for your project..."
+   *     en: "# Welcome\nThis is the full page description for your project..."
    *   }
    * });
    * ```
@@ -1026,13 +1023,10 @@ export abstract class BaseApplicationApi extends BaseApi {
  *
  * @example
  * ```js
- * import Topgg from "@top-gg/sdk";
+ * import * as Topgg from "@top-gg/sdk";
  *
  * const client = new Topgg.ApplicationApi(process.env.TOPGG_TOKEN);
  * ```
- *
- * @link {@link https://topgg.js.org | SDK docs}
- * @link {@link https://docs.top.gg | API Reference}
  */
 export class ApplicationApi extends BaseApplicationApi {
   private token: string;
@@ -1057,9 +1051,6 @@ export class ApplicationApi extends BaseApplicationApi {
 
 /**
  * An oauth2 URL.
- *
- * @link {@link https://topgg.js.org | SDK docs}
- * @link {@link https://docs.top.gg | API Reference}
  */
 export class Oauth2URL {
   private oauth2: Oauth2;
@@ -1091,7 +1082,8 @@ export class Oauth2URL {
    * ```
    *
    * @param {string} code The request's code query parameter.
-   * @returns {Oauth2Session} The new oauth2 session.
+   * @throws {TopGGAPIError} The client received a non-favorable response from the API.
+   * @returns {Promise<Oauth2Session>} The new oauth2 session.
    */
   public async exchange(code: string): Promise<Oauth2Session> {
     const session = await _formRequest(
@@ -1113,11 +1105,11 @@ export class Oauth2URL {
  *
  * @example
  * ```js
- * import Topgg from "@top-gg/sdk";
+ * import * as Topgg from "@top-gg/sdk";
  *
  * const oauth2 = new Topgg.Oauth2({
- *   clientId: MOCK_ID,
- *   clientSecret: "12345",
+ *   clientId: process.env.TOPGG_CLIENT_ID,
+ *   clientSecret: process.env.TOPGG_CLIENT_SECRET,
  *   redirectUri: "http://localhost:3000/topgg/oauth2",
  *   scopes: [
  *     "user.identify",
@@ -1135,9 +1127,6 @@ export class Oauth2URL {
  *   ]
  * });
  * ```
- *
- * @link {@link https://topgg.js.org | SDK docs}
- * @link {@link https://docs.top.gg | API Reference}
  */
 export class Oauth2 {
   /** The client ID. */
@@ -1209,11 +1198,11 @@ export class Oauth2 {
  *
  * @example
  * ```js
- * import Topgg from "@top-gg/sdk";
+ * import * as Topgg from "@top-gg/sdk";
  *
  * const oauth2 = new Topgg.Oauth2({
- *   clientId: MOCK_ID,
- *   clientSecret: "12345",
+ *   clientId: process.env.TOPGG_CLIENT_ID,
+ *   clientSecret: process.env.TOPGG_CLIENT_SECRET,
  *   redirectUri: "http://localhost:3000/topgg/oauth2",
  *   scopes: [
  *     "user.identify",
@@ -1238,9 +1227,6 @@ export class Oauth2 {
  * const session = await url.exchange(request.query.code);
  * const client = oauth2.newClient(session);
  * ```
- *
- * @link {@link https://topgg.js.org | SDK docs}
- * @link {@link https://docs.top.gg | API Reference}
  */
 export class Oauth2Api extends BaseApplicationApi {
   private oauth2: Oauth2;
