@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2018-2026 Top.gg
+// SPDX-FileCopyrightText: 2018-2027 Top.gg
 
 /** The API's employed HTTP methods. */
 export type Method = "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
